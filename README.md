@@ -1,7 +1,9 @@
 # HospitalManagementSystem
 
+A console-based Java OOP project demonstrating **encapsulation**, **inheritance**, **polymorphism**, **interfaces**, and **object relationships** (association, aggregation, and composition).
+
 ## Project Structure
-- `Billable.java` - Interface declaring `addCharge(double)` and `payBill(double)`.
+- `Billable.java` — Interface declaring `addCharge(double)` and `payBill(double)`.
 - `Person.java` — Direct superclass of `Patient` and `Doctor` (indirect superclass: `Object`).
 - `Patient.java` — Subclass of `Person`, implements `Billable`.
 - `Doctor.java` — Subclass of `Person`.
@@ -9,9 +11,26 @@
 - `Appointment.java` — Association (`Patient`, `Doctor`) + Composition (`AppointmentDetails`).
 - `AppointmentDetails.java` — Owned internally by `Appointment` via a `private final` reference.
 - `main.java` — Console menu application with `Scanner` input validation.
-- `docs/` — Contains the exported UML class diagram (PNG/PDF).
+- `HospitalTests.java` — Automated unit tests covering Step 10 scenarios.
 
-   classDiagram
+## How to Run
+1. Compile all files:
+   ```bash
+   javac -d out *.java
+   ```
+2. Run the application:
+   ```bash
+   java -cp out Main
+   ```
+3. Run the tests:
+   ```bash
+   java -cp out HospitalTests
+   ```
+
+## UML Class Diagram
+
+```mermaid
+classDiagram
     class Billable {
         <<interface>>
         +addCharge(amount: double) boolean
@@ -108,3 +127,24 @@
     Appointment "0..*" --> "1" Patient : association
     Appointment "0..*" --> "1" Doctor : association
     Appointment "1" *-- "1" AppointmentDetails : composition
+```
+
+## OOP Concepts Demonstrated
+- **Direct & Indirect Superclasses:** `Person` is the direct superclass of `Patient` and `Doctor`; `java.lang.Object` is their indirect superclass. Overriding `toString()` demonstrates replacing an inherited `Object` method.
+- **Access Modifiers:** `protected int id` is accessed directly inside subclasses; `private` superclass fields are accessed through getters; package-private `formatIdTag()` in `Person` is called by `Patient` and `Doctor`.
+- **Polymorphism & Abstraction:** `Patient` and `Doctor` are stored in a `Person[]` array, calling overridden `displayInfo()` through a common reference. `Patient` implements the `Billable` interface.
+
+## Test Results (Step 10)
+
+| Test scenario | Input | Expected result | Actual result |
+| :--- | :--- | :--- | :--- |
+| Create patient and doctor objects | 3 patients (`p1–p3`), 3 doctors (`d1–d3`) | Unique IDs across both subclasses | Assigned IDs 1–6 sequentially via `idGenerator` |
+| Invalid name, age or salary | `""`, `-5`, `150`, `-1000` | Safe constructor default or unchanged existing value | Constructors default to `"Unknown"`/`0`; setters return `false` and preserve state |
+| Charge 2000 to balance 5000 | Menu `6`, ID `1`, amount `2000` | Balance becomes `7000` | Balance updated to `7000.00` |
+| Pay 3000 from balance 7000 | Menu `7`, ID `1`, amount `3000` | Balance becomes `4000` | Balance updated to `4000.00` |
+| Pay 5000 from balance 4000 | Menu `7`, ID `1`, amount `5000` | Rejected; balance unchanged | Error printed; balance remained `4000.00` |
+| Zero, negative or nonfinite amount | `0`, `-100`, `NaN`, `Infinity` | Rejected; balance unchanged | Error printed; balance unchanged |
+| Update a doctor specialization | Menu `8`, Doctor ID `5`, `"Pediatric Neurology"` | Appointment displays updated value | Menu `4` showed `"Pediatric Neurology"` on the linked appointment |
+| Display department / appointment | Menu `3` and `4` | Correct linked objects and owned details | Departments and appointments displayed exact linked objects and date/time/room |
+| Unknown ID or invalid menu input | ID `99`, menu `"abc"` or `12` | Error message; menu continues | Error message shown; loop continued without crashing |
+| Select Exit | Menu `0` | Application terminates normally | Printed goodbye message and exited with code 0 |
